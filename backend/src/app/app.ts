@@ -1,7 +1,7 @@
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import helmet from 'helmet';
-import cors from "cors";
+import cors from 'cors';
 import { corsOptions } from '../config/cors.js';
 import healthRouter from './health/health.route.js';
 import { requestLogger } from './middleware/request-logger.middleware.js';
@@ -15,4 +15,3 @@ app.use(cookieParser());
 app.use(cors(corsOptions));
 
 app.use(healthRouter);
-

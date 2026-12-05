@@ -1,8 +1,7 @@
-import { checkApiHealth } from "../../app/health/health.service.js"
+import { checkApiHealth } from '../../app/health/health.service.js';
 
 export const getHealthStatus = async () => {
   return {
-    api: await checkApiHealth()
-  }
-  
-}
+    api: await checkApiHealth(),
+  };
+};
