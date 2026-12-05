@@ -1,0 +1,11 @@
+node_modules/
+dist/
+build/
+coverage/
+src/generated/prisma/
+prisma/generated/
+.prisma/
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+*.min.js
