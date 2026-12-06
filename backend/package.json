@@ -10,12 +10,19 @@
     "build": "tsc",
     "start": "node dist/main.js",
     "format": "prettier --write \"src/**/*.ts\" \"prisma/**/*.prisma\" \"*.{json,md}\"",
-    "format:check": "prettier --check \"src/**/*.ts\" \"prisma/**/*.prisma\" \"*.{json,md}\""
+    "format:check": "prettier --check \"src/**/*.ts\" \"prisma/**/*.prisma\" \"*.{json,md}\"",
+    "db:generate": "npx prisma@7 generate",
+    "db:migrate": "npx prisma@7 migrate dev",
+    "prisma:migrate:create": "npx prisma@7 migrate dev --create-only",
+    "db:deploy": "npx prisma@7 migrate deploy",
+    "db:push": "npx prisma@7 db push",
+    "prisma:studio": "npx prisma@7 studio"
   },
   "keywords": [],
   "author": "Prince Pal",
   "license": "ISC",
   "dependencies": {
+    "@prisma/client": "^7.10.1",
     "@types/cookie-parser": "^1.4.10",
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
@@ -36,6 +43,7 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.11",
     "prettier": "^3.10.2",
+    "prisma": "^7.10.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }

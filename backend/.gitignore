@@ -18,7 +18,7 @@ build/
 
 # Prisma
 # Ignore generated client output (adjust path if your generator `output` points elsewhere)
-src/generated/prisma/
+/generated/prisma/
 prisma/generated/
 .prisma/
 
@@ -56,3 +56,4 @@ coverage/
 # OS Generated Files
 .DS_Store
 Thumbs.db
+/src/generated/prisma
