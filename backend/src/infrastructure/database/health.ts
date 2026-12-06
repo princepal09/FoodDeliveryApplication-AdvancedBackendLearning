@@ -1,7 +1,15 @@
-import { checkApiHealth } from '../../app/health/health.service.js';
+import { prisma } from './prisma.js';
 
-export const getHealthStatus = async () => {
-  return {
-    api: await checkApiHealth(),
-  };
+export const checkDatabaseHealth = async () => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+
+    return {  
+      status: 'healthy',
+    };
+  } catch {
+    return {
+      status: 'unhealthy',
+    };
+  }
 };
