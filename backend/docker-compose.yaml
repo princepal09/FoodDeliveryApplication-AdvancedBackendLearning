@@ -1,4 +1,16 @@
 services:
+
+  redis-stack:
+    image: redis/redis-stack-server:latest
+    container_name: food-delivery-redis-stack
+    ports:
+      - "6379:6379"
+    volumes:
+      - food_delivery_redis_data:/data
+    networks:
+      - food-delivery-network
+    restart: unless-stopped
+
   backend:
     container_name: food-delivery-backend
     image: food-delivery-backend:v1
@@ -17,3 +29,6 @@ networks:
   food-delivery-network:
     name: food-delivery-network
     driver: bridge
+
+volumes:
+  food_delivery_redis_data:
