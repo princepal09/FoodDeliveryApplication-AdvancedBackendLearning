@@ -1,3 +1,4 @@
+import { connectRedis } from '../infrastructure/cache/redis.service.js';
 import { connectDatabase } from '../infrastructure/database/database.service.js';
 import { registerQueryLogger } from '../infrastructure/database/query-logger.js';
 import { logger } from '../shared/logger/logger.js';
@@ -7,4 +8,7 @@ export const bootstrap = async (): Promise<void> => {
 
   registerQueryLogger();
   await connectDatabase();
+  await connectRedis();
+
+  logger.info('Application Bootstrapped Successfully');
 };

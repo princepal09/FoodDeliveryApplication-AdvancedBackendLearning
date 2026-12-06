@@ -3,13 +3,13 @@ import { prisma } from './prisma.js';
 
 export const connectDatabase = async (): Promise<void> => {
   try {
-    logger.info('Connecting to PostgreSQL...');
+    logger.info('Connecting to Database...');
 
     await prisma.$connect();
 
-    logger.info('PostgreSQL connected successfully.');
+    logger.info('Database connected successfully');
   } catch (error) {
-    logger.fatal({ error }, 'Failed to connect to PostgreSQL.');
+    logger.fatal({ error }, 'Failed to connect to Database.');
 
     throw error;
   }
@@ -17,13 +17,13 @@ export const connectDatabase = async (): Promise<void> => {
 
 export const disconnectDatabase = async (): Promise<void> => {
   try {
-    logger.info('Disconnecting from PostgreSQL...');
+    logger.info('Disconnecting from Database...');
 
     await prisma.$disconnect();
 
-    logger.info('PostgreSQL disconnected successfully.');
+    logger.info('Database disconnected successfully.');
   } catch (error) {
-    logger.error({ error }, 'Failed to disconnect from PostgreSQL.');
+    logger.error({ error }, 'Failed to disconnect from Database.');
 
     throw error;
   }
