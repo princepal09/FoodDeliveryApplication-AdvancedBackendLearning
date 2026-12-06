@@ -2,9 +2,9 @@ import cookieParser from 'cookie-parser';
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
-import { corsOptions } from '../config/cors.js';
 import healthRouter from './health/health.route.js';
 import { requestLogger } from './middleware/request-logger.middleware.js';
+import { corsOptions } from './config/cors.js';
 export const app = express();
 
 app.use(helmet());

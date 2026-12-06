@@ -11,6 +11,8 @@ services:
       - food-delivery-network
     restart: unless-stopped
 
+
+
   backend:
     container_name: food-delivery-backend
     image: food-delivery-backend:v1
@@ -24,6 +26,9 @@ services:
     networks:
       - food-delivery-network
     restart: unless-stopped
+
+    depends_on:
+      - redis-stack
 
 networks:
   food-delivery-network:

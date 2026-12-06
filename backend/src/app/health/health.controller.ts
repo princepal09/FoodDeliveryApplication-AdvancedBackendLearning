@@ -1,4 +1,4 @@
-import { getHealthStatus } from '../../infrastructure/database/health.service.js';
+import { getHealthStatus } from '../../infrastructure/database/health.js';
 import { catchAsync } from '../../shared/utils/CatchAsync.js';
 import { Request, Response } from 'express';
 
