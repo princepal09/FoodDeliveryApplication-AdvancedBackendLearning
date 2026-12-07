@@ -1,30 +1,32 @@
 import { logger } from '../../shared/logger/logger.js';
 import { prisma } from './prisma.js';
 
-export const connectDatabase = async (): Promise<void> => {
-  try {
-    logger.info('Connecting to Database...');
+export class DatabaseService {
+  connectDatabase = async (): Promise<void> => {
+    try {
+      logger.info('Connecting to Database...');
 
-    await prisma.$connect();
+      await prisma.$connect();
 
-    logger.info('Database connected successfully');
-  } catch (error) {
-    logger.fatal({ error }, 'Failed to connect to Database.');
+      logger.info('Database connected successfully');
+    } catch (error) {
+      logger.fatal({ error }, 'Failed to connect to Database.');
 
-    throw error;
-  }
-};
+      throw error;
+    }
+  };
 
-export const disconnectDatabase = async (): Promise<void> => {
-  try {
-    logger.info('Disconnecting from Database...');
+  disconnectDatabase = async (): Promise<void> => {
+    try {
+      logger.info('Disconnecting from Database...');
 
-    await prisma.$disconnect();
+      await prisma.$disconnect();
 
-    logger.info('Database disconnected successfully.');
-  } catch (error) {
-    logger.error({ error }, 'Failed to disconnect from Database.');
+      logger.info('Database disconnected successfully.');
+    } catch (error) {
+      logger.error({ error }, 'Failed to disconnect from Database.');
 
-    throw error;
-  }
-};
+      throw error;
+    }
+  };
+}
