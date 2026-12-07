@@ -1,25 +1,35 @@
 import redis from './redis.js';
 import { logger } from '../../shared/logger/logger.js';
+import { cacheSerializer } from './cache.serializer.js';
+import { cacheMetrics } from './cache.metrics.js';
+import { CacheOperation } from './cache.enum.js';
 
 class CacheService {
   async get<T>(key: string): Promise<T | null> {
+    const started = performance.now();
     try {
       const value = await redis.get(key);
 
       if (value === null) {
+        cacheMetrics.recordMiss(key);
         return null;
       }
 
-      return JSON.parse(value) as T;
+      cacheMetrics.recordHit(key);
+      return cacheSerializer.deserialize<T>(value);
     } catch (error) {
+      cacheMetrics.recordFailure(CacheOperation.GET, key, error);
       logger.error({ error, key }, 'Failed to get cached value');
       return null;
+    } finally {
+      cacheMetrics.recordLatency(CacheOperation.GET, key, performance.now() - started);
     }
   }
 
   async set<T>(key: string, value: T, ttlInSeconds?: number): Promise<void> {
+    const started = performance.now();
     try {
-      const serialized = JSON.stringify(value);
+      const serialized = cacheSerializer.serialize(value);
 
       if (serialized === undefined) {
         throw new TypeError('Cache value must be JSON serializable');
@@ -30,45 +40,71 @@ class CacheService {
       } else {
         await redis.set(key, serialized);
       }
+      cacheMetrics.recordSet(key);
     } catch (error) {
+      cacheMetrics.recordFailure(CacheOperation.SET, key, error);
       logger.error({ error, key }, 'Failed to set cached value');
       throw error;
+    } finally {
+      cacheMetrics.recordLatency(CacheOperation.SET, key, performance.now() - started);
     }
   }
 
   async delete(key: string): Promise<void> {
+    const started = performance.now();
     try {
       await redis.del(key);
+      cacheMetrics.recordDelete(key);
     } catch (error) {
+      cacheMetrics.recordFailure(CacheOperation.DELETE, key, error);
       logger.error({ error, key }, 'Failed to delete cached value');
       throw error;
+    } finally {
+      cacheMetrics.recordLatency(CacheOperation.DELETE, key, performance.now() - started);
     }
   }
 
   async exists(key: string): Promise<boolean> {
+    const started = performance.now();
     try {
-      return (await redis.exists(key)) === 1;
+      const exists = await redis.exists(key);
+      cacheMetrics.recordExists(key);
+
+      return exists == 1;
     } catch (error) {
+      cacheMetrics.recordFailure(CacheOperation.EXISTS, key, error);
       logger.error({ error, key }, 'Failed to check cache key');
       throw error;
+    } finally {
+      cacheMetrics.recordLatency(CacheOperation.EXISTS, key, performance.now() - started);
     }
   }
 
   async expire(key: string, ttlInSeconds: number): Promise<void> {
+    const started = performance.now();
     try {
       await redis.expire(key, ttlInSeconds);
+      cacheMetrics.recordExpire(key, ttlInSeconds);
     } catch (error) {
       logger.error({ error, key }, 'Failed to set cache expiration');
       throw error;
+    } finally {
+      cacheMetrics.recordLatency(CacheOperation.EXPIRE, key, performance.now() - started);
     }
   }
 
   async increment(key: string): Promise<number> {
+    const started = performance.now();
     try {
-      return await redis.incr(key);
+      const incrementCache = await redis.incr(key);
+      cacheMetrics.recordIncrement(key);
+      return incrementCache;
     } catch (error) {
+      cacheMetrics.recordFailure(CacheOperation.INCREMENT, key, error);
       logger.error({ error, key }, 'Failed to increment cache value');
       throw error;
+    } finally {
+      cacheMetrics.recordLatency(CacheOperation.INCREMENT, key, performance.now() - started);
     }
   }
 }
