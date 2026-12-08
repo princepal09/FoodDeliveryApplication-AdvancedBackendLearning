@@ -32,4 +32,22 @@ export class RedisService {
       throw error;
     }
   };
+
+  checkRedisHealth = async () => {
+    try {
+      const start = process.hrtime.bigint();
+
+      await this.redis.ping();
+
+      const latency = Number(process.hrtime.bigint() - start) / 1_000_000;
+
+      return {
+        status: 'healthy',
+        latency,
+      };
+    } catch (error) {
+      this.logger.fatal({ error }, 'Failed to disconnect redis gracefully');
+      throw error;
+    }
+  };
 }

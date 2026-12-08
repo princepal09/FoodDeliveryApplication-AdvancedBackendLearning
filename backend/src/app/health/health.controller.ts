@@ -1,9 +1,14 @@
-import { getHealthStatus } from '../../infrastructure/observability/health.service.js';
 import { catchAsync } from '../../shared/utils/CatchAsync.js';
 import { Request, Response } from 'express';
+import { injectable, inject } from 'tsyringe';
+import { InfrastructureTokens } from '../../infrastructure/container/index.js';
+import { HealthService } from '../../infrastructure/observability/health.service.js';
 
+@injectable()
 export class HealthController {
-  constructor() {}
+  constructor(
+    @inject(InfrastructureTokens.DatabaseService) private readonly healthyService: HealthService,
+  ) {}
 
   live = catchAsync(async (req: Request, res: Response) => {
     return res.status(200).json({
@@ -14,7 +19,7 @@ export class HealthController {
   });
 
   health = catchAsync(async (req: Request, res: Response) => {
-    const services = await getHealthStatus();
+    const services = await this.healthyService.getHealthStatus();
     return res.status(200).json({
       success: true,
       status: 'ready',
