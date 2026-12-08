@@ -1,26 +1,36 @@
-import { logger } from '../../shared/logger/logger.js';
-import redis from './redis.js';
+import { InfrastructureTokens } from '../container/index.js';
+import { injectable, inject } from 'tsyringe';
+import type {Redis} from "ioredis"
+import type {Logger} from "pino"
 
-export const connectRedis = async () => {
-  try {
-    logger.info('Connecting to redis...');
+@injectable()
+export class RedisService {
 
-    await redis.connect();
+  constructor(
+    @inject(InfrastructureTokens.RedisClient) private readonly redis: Redis,
+    @inject(InfrastructureTokens.Logger) private readonly logger: Logger
+  ){}
+  connectRedis = async () => {
+    try {
+      this.logger.info('Connecting to redis...');
 
-    logger.info('Connected to redis successfully');
-  } catch (error) {
-    logger.fatal({ error }, 'Failed to connect to Redis');
-    throw error;
-  }
-};
+      await this.redis.connect();
 
-export const disconnectRedis = async (): Promise<void> => {
-  try {
-    logger.info('Disconnecting from redis...');
-    await redis.quit();
-    logger.info('Redis disconnected successfully.');
-  } catch (error) {
-    logger.fatal({ error }, 'Failed to disconnect redis gracefully');
-    throw error;
-  }
-};
+      this.logger.info('Connected to redis successfully');
+    } catch (error) {
+      this.logger.fatal({ error }, 'Failed to connect to Redis');
+      throw error;
+    }
+  };
+
+  disconnectRedis = async (): Promise<void> => {
+    try {
+      this.logger.info('Disconnecting from redis...');
+      await this.redis.quit();
+      this.logger.info('Redis disconnected successfully.');
+    } catch (error) {
+      this.logger.fatal({ error }, 'Failed to disconnect redis gracefully');
+      throw error;
+    }
+  };
+}

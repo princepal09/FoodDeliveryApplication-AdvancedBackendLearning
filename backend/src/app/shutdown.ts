@@ -1,7 +1,8 @@
 import { Server } from 'http';
 import { logger } from '../shared/logger/logger.js';
-import { disconnectDatabase } from '../infrastructure/database/database.service.js';
-import { disconnectRedis } from '../infrastructure/cache/redis.service.js';
+import { container } from 'tsyringe';
+import { DatabaseService } from '../infrastructure/database/database.service.js';
+import { RedisService } from '../infrastructure/cache/redis.service.js';
 
 export const shutdown = (server: Server, signal: string): void => {
   logger.info(`${signal} recieved. Shutting down gracefully...`);
@@ -10,8 +11,11 @@ export const shutdown = (server: Server, signal: string): void => {
     logger.info('HTTP Server  closed');
 
     try {
-      await disconnectDatabase();
-      await disconnectRedis();
+      const databaseService = container.resolve(DatabaseService);
+      const redisService = container.resolve(RedisService);
+
+      await databaseService.disconnectDatabase();
+      await redisService.disconnectRedis();
     } catch {
       process.exit(1);
     }

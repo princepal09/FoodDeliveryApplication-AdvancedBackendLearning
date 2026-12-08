@@ -1,25 +1,34 @@
-import redis from './redis.js';
-import { logger } from '../../shared/logger/logger.js';
 import { cacheSerializer } from './cache.serializer.js';
 import { cacheMetrics } from './cache.metrics.js';
 import { CacheOperation } from './cache.enum.js';
+import { injectable, inject } from 'tsyringe';
+import { InfrastructureTokens } from '../container/index.js';
+import type { Redis } from 'ioredis';
+import type { Logger } from 'pino';
 
-class CacheService {
+@injectable()
+export class CacheService {
+  constructor(
+    @inject(InfrastructureTokens.RedisClient)
+    private readonly redis: Redis,
+    @inject(InfrastructureTokens.Logger)
+    private readonly logger: Logger,
+  ) {}
   async get<T>(key: string): Promise<T | null> {
     const started = performance.now();
     try {
-      const value = await redis.get(key);
+      const value = await this.redis.get(key);
 
       if (value === null) {
         cacheMetrics.recordMiss(key);
         return null;
-      }
+      } 
 
       cacheMetrics.recordHit(key);
       return cacheSerializer.deserialize<T>(value);
     } catch (error) {
       cacheMetrics.recordFailure(CacheOperation.GET, key, error);
-      logger.error({ error, key }, 'Failed to get cached value');
+      this.logger.error({ error, key }, 'Failed to get cached value');
       return null;
     } finally {
       cacheMetrics.recordLatency(CacheOperation.GET, key, performance.now() - started);
@@ -36,14 +45,14 @@ class CacheService {
       }
 
       if (ttlInSeconds !== undefined) {
-        await redis.set(key, serialized, 'EX', ttlInSeconds);
+        await this.redis.set(key, serialized, 'EX', ttlInSeconds);
       } else {
-        await redis.set(key, serialized);
+        await this.redis.set(key, serialized);
       }
       cacheMetrics.recordSet(key);
     } catch (error) {
       cacheMetrics.recordFailure(CacheOperation.SET, key, error);
-      logger.error({ error, key }, 'Failed to set cached value');
+      this.logger.error({ error, key }, 'Failed to set cached value');
       throw error;
     } finally {
       cacheMetrics.recordLatency(CacheOperation.SET, key, performance.now() - started);
@@ -53,11 +62,11 @@ class CacheService {
   async delete(key: string): Promise<void> {
     const started = performance.now();
     try {
-      await redis.del(key);
+      await this.redis.del(key);
       cacheMetrics.recordDelete(key);
     } catch (error) {
       cacheMetrics.recordFailure(CacheOperation.DELETE, key, error);
-      logger.error({ error, key }, 'Failed to delete cached value');
+      this.logger.error({ error, key }, 'Failed to delete cached value');
       throw error;
     } finally {
       cacheMetrics.recordLatency(CacheOperation.DELETE, key, performance.now() - started);
@@ -67,13 +76,13 @@ class CacheService {
   async exists(key: string): Promise<boolean> {
     const started = performance.now();
     try {
-      const exists = await redis.exists(key);
+      const exists = await this.redis.exists(key);
       cacheMetrics.recordExists(key);
 
       return exists == 1;
     } catch (error) {
       cacheMetrics.recordFailure(CacheOperation.EXISTS, key, error);
-      logger.error({ error, key }, 'Failed to check cache key');
+      this.logger.error({ error, key }, 'Failed to check cache key');
       throw error;
     } finally {
       cacheMetrics.recordLatency(CacheOperation.EXISTS, key, performance.now() - started);
@@ -83,10 +92,10 @@ class CacheService {
   async expire(key: string, ttlInSeconds: number): Promise<void> {
     const started = performance.now();
     try {
-      await redis.expire(key, ttlInSeconds);
+      await this.redis.expire(key, ttlInSeconds);
       cacheMetrics.recordExpire(key, ttlInSeconds);
     } catch (error) {
-      logger.error({ error, key }, 'Failed to set cache expiration');
+      this.logger.error({ error, key }, 'Failed to set cache expiration');
       throw error;
     } finally {
       cacheMetrics.recordLatency(CacheOperation.EXPIRE, key, performance.now() - started);
@@ -96,17 +105,15 @@ class CacheService {
   async increment(key: string): Promise<number> {
     const started = performance.now();
     try {
-      const incrementCache = await redis.incr(key);
+      const incrementCache = await this.redis.incr(key);
       cacheMetrics.recordIncrement(key);
       return incrementCache;
     } catch (error) {
       cacheMetrics.recordFailure(CacheOperation.INCREMENT, key, error);
-      logger.error({ error, key }, 'Failed to increment cache value');
+      this.logger.error({ error, key }, 'Failed to increment cache value');
       throw error;
     } finally {
       cacheMetrics.recordLatency(CacheOperation.INCREMENT, key, performance.now() - started);
     }
   }
 }
-
-export const cacheService = new CacheService();

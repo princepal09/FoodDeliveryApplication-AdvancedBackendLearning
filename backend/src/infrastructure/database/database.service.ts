@@ -1,30 +1,40 @@
-import { logger } from '../../shared/logger/logger.js';
-import { prisma } from './prisma.js';
+import { inject, injectable } from 'tsyringe';
+import { registerQueryLogger } from './query-logger.js';
+import { PrismaClient } from '../../../generated/prisma/client.js';
+import { InfrastructureTokens } from '../container/index.js';
+import type { Logger } from 'pino';
 
+@injectable()
 export class DatabaseService {
-  connectDatabase = async (): Promise<void> => {
+  constructor(
+    @inject(InfrastructureTokens.PrismaClient) private readonly prisma: PrismaClient,
+    @inject(InfrastructureTokens.Logger) private readonly logger: Logger,
+  ) {}
+  public connectDatabase = async (): Promise<void> => {
     try {
-      logger.info('Connecting to Database...');
+      this.logger.info('Connecting to Database...');
 
-      await prisma.$connect();
+      registerQueryLogger();
 
-      logger.info('Database connected successfully');
+      await this.prisma.$connect();
+
+      this.logger.info('Database connected successfully');
     } catch (error) {
-      logger.fatal({ error }, 'Failed to connect to Database.');
+      this.logger.fatal({ error }, 'Failed to connect to Database.');
 
       throw error;
     }
   };
 
-  disconnectDatabase = async (): Promise<void> => {
+  public disconnectDatabase = async (): Promise<void> => {
     try {
-      logger.info('Disconnecting from Database...');
+      this.logger.info('Disconnecting from Database...');
 
-      await prisma.$disconnect();
+      await this.prisma.$disconnect();
 
-      logger.info('Database disconnected successfully.');
+      this.logger.info('Database disconnected successfully.');
     } catch (error) {
-      logger.error({ error }, 'Failed to disconnect from Database.');
+      this.logger.error({ error }, 'Failed to disconnect from Database.');
 
       throw error;
     }
