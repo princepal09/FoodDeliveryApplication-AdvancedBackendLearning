@@ -6,10 +6,13 @@ import healthRouter from './health/health.route.js';
 import { corsOptions } from './config/cors.js';
 import { container } from 'tsyringe';
 import { HttpLogger } from '../infrastructure/observability/logger/http.logger.js';
+import { RequestContextMiddleware } from '../infrastructure/observability/request-context/request-context.middleware.js';
 export const app = express();
 
 app.use(helmet());
 
+const requestContextMiddleware = container.resolve(RequestContextMiddleware);
+app.use(requestContextMiddleware.handle);
 const httpLogger = container.resolve(HttpLogger);
 
 app.use(httpLogger.middleware);
