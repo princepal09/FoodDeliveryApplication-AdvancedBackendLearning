@@ -1,16 +1,16 @@
-import { logger } from "../../shared/logger/logger.js"
-import { prisma } from "./prisma.js"
+import { logger } from '../../shared/logger/logger.js';
+import { prisma } from './prisma.js';
 
 export const registerQueryLogger = () => {
-  prisma.$on("query", (event) => {
+  prisma.$on('query', (event) => {
     logger.debug(
       {
-        component: "database",
+        component: 'database',
         query: event.query,
         duration: event.duration,
-        target: event.target
+        target: event.target,
       },
-      "Database query executed"
-    )
-  })
-}
+      'Database query executed',
+    );
+  });
+};

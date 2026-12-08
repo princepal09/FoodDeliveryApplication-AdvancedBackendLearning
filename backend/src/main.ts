@@ -1,7 +1,6 @@
+import 'reflect-metadata';
 
-import "reflect-metadata"
-
-import "./infrastructure/container/container.js"
+import './infrastructure/container/container.js';
 
 process.on('uncaughtException', (error) => {
   // logger.error("UncaughtException in process", error);

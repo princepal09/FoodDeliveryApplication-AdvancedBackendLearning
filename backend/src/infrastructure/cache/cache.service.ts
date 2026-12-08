@@ -22,7 +22,7 @@ export class CacheService {
       if (value === null) {
         cacheMetrics.recordMiss(key);
         return null;
-      } 
+      }
 
       cacheMetrics.recordHit(key);
       return cacheSerializer.deserialize<T>(value);

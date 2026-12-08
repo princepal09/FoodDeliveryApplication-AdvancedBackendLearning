@@ -1,15 +1,14 @@
 import { InfrastructureTokens } from '../container/index.js';
 import { injectable, inject } from 'tsyringe';
-import type {Redis} from "ioredis"
-import type {Logger} from "pino"
+import type { Redis } from 'ioredis';
+import type { Logger } from 'pino';
 
 @injectable()
 export class RedisService {
-
   constructor(
     @inject(InfrastructureTokens.RedisClient) private readonly redis: Redis,
-    @inject(InfrastructureTokens.Logger) private readonly logger: Logger
-  ){}
+    @inject(InfrastructureTokens.Logger) private readonly logger: Logger,
+  ) {}
   connectRedis = async () => {
     try {
       this.logger.info('Connecting to redis...');

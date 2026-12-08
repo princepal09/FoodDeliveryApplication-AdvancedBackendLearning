@@ -1,2 +1,1 @@
-export *  from "./infrastructure.tokens.js";
-
+export * from './infrastructure.tokens.js';

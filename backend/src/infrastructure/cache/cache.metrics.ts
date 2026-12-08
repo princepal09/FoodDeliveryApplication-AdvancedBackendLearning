@@ -19,7 +19,7 @@ export class CacheMetrics {
   recordIncrement(key: string): void {
     logger.debug({ key }, 'Cache Incremented');
   }
-  recordExpire(key: string, ttlInSeconds:number): void {
+  recordExpire(key: string, ttlInSeconds: number): void {
     logger.debug({ key, ttlInSeconds }, 'Cache Expiry set');
   }
   recordFailure(operation: string, key: string, error: unknown): void {
@@ -42,7 +42,6 @@ export class CacheMetrics {
       'Cache Latency',
     );
   }
-  
 }
 
 export const cacheMetrics = new CacheMetrics();

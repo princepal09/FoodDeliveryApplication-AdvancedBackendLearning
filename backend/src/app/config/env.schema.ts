@@ -8,8 +8,7 @@ export const envSchema = z.object({
   REDIS_PORT: z.coerce.number(),
   REDIS_HOST: z.string(),
   CACHE_PREFIX: z.string(),
-  CACHE_VERSION: z.string()
-
+  CACHE_VERSION: z.string(),
 });
 
 export type Env = z.infer<typeof envSchema>;

@@ -1,3 +1,3 @@
-import { registerDependencies } from "./registrations.js";
+import { registerDependencies } from './registrations.js';
 
-registerDependencies()
+registerDependencies();

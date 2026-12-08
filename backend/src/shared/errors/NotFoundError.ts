@@ -1,7 +1,7 @@
-import { AppError } from "./AppError.js";
+import { AppError } from './AppError.js';
 
-export class NotFoundError extends AppError{
+export class NotFoundError extends AppError {
   constructor(message: string) {
-    super(message, 404, "NOT FOUND");
+    super(message, 404, 'NOT FOUND');
   }
 }

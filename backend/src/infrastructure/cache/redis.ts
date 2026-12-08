@@ -1,5 +1,5 @@
-import { Redis, type RedisOptions } from "ioredis";
-import { env } from "../../app/config/env.config.js";
+import { Redis, type RedisOptions } from 'ioredis';
+import { env } from '../../app/config/env.config.js';
 
 export const redisConnection: RedisOptions = {
   host: env.REDIS_HOST,

@@ -1,7 +1,7 @@
-import { AppError } from "./AppError.js";
+import { AppError } from './AppError.js';
 
-export class ConflictError extends AppError{
+export class ConflictError extends AppError {
   constructor(message: string) {
-    super(message, 409, "CONFLICT");
+    super(message, 409, 'CONFLICT');
   }
 }
