@@ -12,6 +12,7 @@ import { LoggerService } from '../../observability/logger/logger.service.js';
 import { pinoLogger } from '../../observability/logger/pino.js';
 import { Logger } from 'pino';
 import { LoggerFactory } from '../../observability/logger/logger-factory.js';
+import { HttpLogger } from '../../observability/logger/http.logger.js';
 
 export const registerInfrastructure = (): void => {
   container.registerInstance(InfrastructureTokens.Configuration, env);
@@ -25,6 +26,8 @@ export const registerInfrastructure = (): void => {
   });
 
   container.registerSingleton(LoggerFactory);
+
+  container.registerSingleton(HttpLogger);
 
   container.registerInstance(InfrastructureTokens.PrismaClient, prisma);
 
