@@ -12,7 +12,7 @@ export class HealthService {
     @inject(InfrastructureTokens.ApiService) private readonly apiService: ApiService,
   ) {}
 
-  public getHealthStatus = async() => {
+  public getHealthStatus = async () => {
     const [api, database, redis] = await Promise.all([
       this.apiService.checkApiHealth(),
       this.databaseService.checkDatabaseHealth(),
