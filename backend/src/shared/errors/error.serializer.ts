@@ -8,13 +8,12 @@ export class ErrorSerializer {
       success: false,
       error: {
         code: error.code,
-        message: error.message
-      }
+        message: error.message,
+      },
     };
 
-
     if (error instanceof ValidationError) {
-      response.error.details = error.details
+      response.error.details = error.details;
     }
 
     return response;

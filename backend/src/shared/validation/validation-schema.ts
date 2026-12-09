@@ -6,10 +6,10 @@
 //   params?: ZodTypeAny;
 // }
 
-import { ZodType } from "zod";
+import { ZodType } from 'zod';
 
-export interface ValidationSchema{
-  body?: ZodType,
-  params?: ZodType,
-  query?: ZodType
+export interface ValidationSchema {
+  body?: ZodType;
+  params?: ZodType;
+  query?: ZodType;
 }
