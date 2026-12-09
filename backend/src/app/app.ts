@@ -1,9 +1,5 @@
-import cookieParser from 'cookie-parser';
 import express from 'express';
-import helmet from 'helmet';
-import cors from 'cors';
 import healthRouter from './health/health.route.js';
-import { corsOptions } from './config/cors.js';
 import { container } from 'tsyringe';
 import { HttpLogger } from '../infrastructure/observability/logger/http.logger.js';
 import { RequestContextMiddleware } from '../infrastructure/observability/request-context/request-context.middleware.js';
