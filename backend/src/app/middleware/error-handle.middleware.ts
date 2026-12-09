@@ -3,15 +3,15 @@ import { InfrastructureTokens } from '../../infrastructure/container/index.js';
 import type { ILogger } from '../../shared/logger/logger.interface.js';
 import { ErrorRequestHandler, NextFunction, Request, Response } from 'express';
 import { AppError } from '../../shared/errors/AppError.js';
-import { ErrorSerializer } from '../../shared/errors/error.serializer.js';
 import type { Env } from '../config/env.schema.js';
+import { InternalServerError } from '../../shared/errors/InternalServerError.js';
+import { ErrorSerializer } from '../../shared/errors/error.serializer.js';
 
 @injectable()
 export class ErrorHandlerMiddleware {
   constructor(
-
     @inject(InfrastructureTokens.Configuration)
-      private readonly env: Env,
+    private readonly env: Env,
 
     @inject(InfrastructureTokens.Logger)
     private readonly logger: ILogger,
@@ -30,46 +30,27 @@ export class ErrorHandlerMiddleware {
       return;
     }
 
-    //Operational Resources
+    const appError =
+      error instanceof AppError
+        ? error
+        : new InternalServerError(
+            this.env.NODE_ENV === 'production' ? 'An unexpected error occurred' : error.message,
+          );
 
-    if (error instanceof AppError) {
-      this.logger.warn(error.message, {
+    if (appError.isOperational) {
+      this.logger.warn(appError.message, {
         component: 'ErrorHandler',
         operation: 'handle',
-        errorCode: error.code,
-        statusCode: error.statusCode,
-        isOperational: error.isOperational,
+        error: appError,
+        errorCode: appError.code,
+        statusCode: appError.statusCode,
       });
-
-      res.status(error.statusCode).json({
-        success: false,
-        error: {
-          code: error.code,
-          message: error.message,
-        },
+    } else {
+      this.logger.error(appError.message, appError, {
+        component: 'ErrorHandler',
+        operation: 'handle',
       });
-
-      res.status(error.statusCode).json(ErrorSerializer.serialize(error));
-
-      return;
     }
-
-    this.logger.error('Unhandled exception', error, {
-      component: 'ErrorHandler',
-      operation: 'handle',
-    });
-
-    res.status(500).json({
-      success: false,
-      error: {
-        code: 'INTERNAL_SERVER_ERROR',
-        message:
-          this.env.NODE_ENV === 'production'
-            ? 'An unexpected error ocurred.'
-            : error instanceof Error
-              ? error.message
-              : 'Unknown error',
-      },
-    });
+    res.status(appError.statusCode).json(ErrorSerializer.serialize(appError));
   };
 }

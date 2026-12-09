@@ -7,5 +7,7 @@ export class AppError extends Error {
   ) {
     super(message);
     this.name = this.name;
+
+    Error.captureStackTrace(this, this.constructor);
   }
 }
