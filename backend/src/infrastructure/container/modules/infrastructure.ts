@@ -1,6 +1,5 @@
 import { container } from 'tsyringe';
 import { InfrastructureTokens } from '../tokens/infrastructure.tokens.js';
-import { env } from '../../../app/config/env.config.js';
 import { prisma } from '../../database/prisma.js';
 import redis from '../../cache/redis.js';
 import { RedisService } from '../../cache/redis.service.js';
@@ -14,6 +13,8 @@ import { LoggerFactory } from '../../observability/logger/logger-factory.js';
 import { HttpLogger } from '../../observability/logger/http.logger.js';
 import { RequestContextService } from '../../observability/request-context/request-context.service.js';
 import { RequestContextMiddleware } from '../../observability/request-context/request-context.middleware.js';
+import { ErrorHandlerMiddleware } from '../../../app/middleware/error-handle.middleware.js';
+import { env } from '../../../app/config/env.config.js';
 
 export const registerInfrastructure = (): void => {
   container.registerInstance(InfrastructureTokens.Configuration, env);
@@ -50,4 +51,6 @@ export const registerInfrastructure = (): void => {
   container.registerSingleton(InfrastructureTokens.RequestContextService, RequestContextService);
 
   container.registerSingleton(RequestContextMiddleware, RequestContextMiddleware);
+
+  container.registerSingleton(ErrorHandlerMiddleware);
 };
