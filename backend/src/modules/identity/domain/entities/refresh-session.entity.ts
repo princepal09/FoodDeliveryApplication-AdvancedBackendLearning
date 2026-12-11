@@ -65,6 +65,10 @@ export class RefreshSession {
     return this.id;
   }
 
+  public getUserId(): string {
+    return this.props.userId;
+  }
+
   public getTokenHash(): string {
     return this.props.tokenHash;
   }
