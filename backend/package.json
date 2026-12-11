@@ -52,6 +52,7 @@
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
     "prettier": "^3.10.2",
+    "prettier-plugin-prisma": "^5.0.0",
     "prisma": "^7.10.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
