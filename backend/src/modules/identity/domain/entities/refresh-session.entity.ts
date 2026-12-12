@@ -48,8 +48,8 @@ export class RefreshSession {
       userId: props.userId,
       tokenHash: props.tokenHash,
       expiresAt: props.expiresAt,
-      lastUsedAt: props.expiresAt,
-      revokedAt: props.expiresAt,
+      lastUsedAt:null,
+      revokedAt: null,
       ipAddress: props.ipAddress ?? null,
       userAgent: props.userAgent ?? null,
       createdAt: now,
@@ -87,10 +87,10 @@ export class RefreshSession {
   public getLastUsedAt(): Date | null {
     return this.props.lastUsedAt;
   }
-  public getCreatedAt(): Date | null {
+  public getCreatedAt(): Date {
     return this.props.createdAt;
   }
-  public getUpdatedAt(): Date | null {
+  public getUpdatedAt(): Date {
     return this.props.updatedAt;
   }
 

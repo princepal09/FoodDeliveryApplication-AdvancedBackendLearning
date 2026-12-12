@@ -24,8 +24,8 @@ export class UserMapper {
   public static toPersistance(user: User) {
     return {
       id: user.getId(),
-      email: user.getEmail(),
-      PasswordHash: user.getPasswordHash(),
+      email: user.getEmail().getValue(),
+      passwordHash: user.getPasswordHash().getValue(),
       roles: user.getRoles(),
       status: user.getStatus(),
       emailVerified: user.isEmailVerified(),
